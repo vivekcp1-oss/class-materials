@@ -1,0 +1,869 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Database, Server, Layout, Zap, Shield, Activity, Table as TableIcon, 
+  Key, Hash, CheckCircle2, XCircle, Search, SplitSquareHorizontal, 
+  Layers, ArrowRight, Play, Lock, Users, MessageSquare, Heart, 
+  Bookmark, Code, RefreshCw, Cpu, DatabaseBackup, Gauge, Maximize,
+  Share2, Settings
+} from 'lucide-react';
+
+// --- Global Styles for Animations & Scrollbars ---
+const globalStyles = `
+  .hide-scrollbar::-webkit-scrollbar { display: none; }
+  .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(2deg); }
+  }
+  .animate-float { animation: float 6s ease-in-out infinite; }
+  
+  /* Clean, professional light theme card styling */
+  .pro-card { 
+    background: #ffffff; 
+    border: 1px solid #e5e7eb; 
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); 
+    transition: all 0.2s ease; 
+  }
+  .pro-card:hover { 
+    border-color: #fca5a5; 
+    box-shadow: 0 10px 15px -3px rgba(220, 38, 38, 0.08), 0 4px 6px -2px rgba(220, 38, 38, 0.04); 
+    transform: translateY(-2px); 
+  }
+`;
+
+// --- Components ---
+
+const SectionHeading = ({ title, subtitle, icon: Icon }) => (
+  <div className="mb-10 text-center space-y-4">
+    <div className="inline-flex items-center justify-center p-3 bg-red-50 rounded-2xl border border-red-100 mb-2">
+      <Icon className="w-8 h-8 text-red-600" />
+    </div>
+    <h2 className="text-4xl font-extrabold tracking-tight text-slate-900">
+      {title}
+    </h2>
+    <p className="text-slate-500 max-w-2xl mx-auto text-lg">{subtitle}</p>
+  </div>
+);
+
+// 1. Hero Section
+const HeroSection = () => (
+  <div className="relative min-h-[80vh] flex flex-col items-center justify-center text-center py-20 px-4 overflow-hidden">
+    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-red-100/50 blur-[100px] rounded-full pointer-events-none" />
+    
+    <div className="relative z-10 space-y-8 max-w-4xl">
+      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-red-200 text-sm font-semibold text-red-600 shadow-sm">
+        <Sparkles className="w-4 h-4" /> Interactive Masterclass
+      </div>
+      <h1 className="text-6xl md:text-8xl font-black tracking-tighter text-slate-900 leading-tight">
+        Database <br />
+        <span className="bg-clip-text text-transparent bg-gradient-to-r from-red-600 to-red-800">
+          Schema Design
+        </span>
+      </h1>
+      <p className="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
+        Building scalable, efficient, and reliable databases for real-world systems. 
+        Master relational modeling, normalization, and optimization.
+      </p>
+      
+      <div className="flex flex-wrap justify-center gap-6 mt-12">
+        <div className="animate-float" style={{animationDelay: '0s'}}>
+          <div className="pro-card p-6 rounded-2xl flex flex-col items-center gap-3 min-w-[160px]">
+            <Database className="w-10 h-10 text-red-600" />
+            <span className="font-semibold text-slate-700">Relational Models</span>
+          </div>
+        </div>
+        <div className="animate-float" style={{animationDelay: '1s'}}>
+          <div className="pro-card p-6 rounded-2xl flex flex-col items-center gap-3 min-w-[160px]">
+            <Zap className="w-10 h-10 text-red-600" />
+            <span className="font-semibold text-slate-700">Query Optimization</span>
+          </div>
+        </div>
+        <div className="animate-float" style={{animationDelay: '2s'}}>
+          <div className="pro-card p-6 rounded-2xl flex flex-col items-center gap-3 min-w-[160px]">
+            <Shield className="w-10 h-10 text-red-600" />
+            <span className="font-semibold text-slate-700">Data Integrity</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+// Utility icon for hero
+const Sparkles = (props) => (
+  <svg {...props} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 3v18" /><path d="M3 12h18" />
+    <path d="m8 8-4-4" /><path d="m16 8 4-4" />
+    <path d="m8 16-4 4" /><path d="m16 16 4 4" />
+  </svg>
+);
+
+// 2. What is DBMS?
+const DBMSIntro = () => (
+  <div className="space-y-12">
+    <SectionHeading title="What is a DBMS?" subtitle="The engine behind every modern application." icon={Server} />
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="pro-card rounded-3xl p-8 col-span-1 md:col-span-2 relative overflow-hidden">
+        <div className="absolute top-0 right-0 p-8 opacity-[0.03]">
+          <Database className="w-48 h-48 text-red-900" />
+        </div>
+        <h3 className="text-2xl font-bold text-slate-900 mb-4">The Brain of Your Data</h3>
+        <p className="text-slate-600 text-lg leading-relaxed mb-6 max-w-lg">
+          A Database Management System (DBMS) is software that interacts with end-users, applications, and the database itself to capture and analyze the data. Think of it as a highly efficient, secure digital library manager.
+        </p>
+        <div className="grid grid-cols-2 gap-4">
+          {['Storage Manager', 'Query Engine', 'Security Controller', 'Data Organizer'].map((role) => (
+            <div key={role} className="flex items-center gap-3 text-slate-700">
+              <CheckCircle2 className="w-5 h-5 text-red-600" />
+              <span className="font-medium">{role}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      
+      <div className="pro-card rounded-3xl p-8 flex flex-col justify-center">
+        <h3 className="text-xl font-bold text-slate-900 mb-6">Popular Systems</h3>
+        <div className="space-y-4 text-slate-700 font-medium">
+          <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-100 rounded-xl">
+            <span>PostgreSQL</span> <span className="text-xs text-red-700 bg-red-100 px-2 py-1 rounded font-bold">Relational</span>
+          </div>
+          <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-100 rounded-xl">
+            <span>MySQL</span> <span className="text-xs text-red-700 bg-red-100 px-2 py-1 rounded font-bold">Relational</span>
+          </div>
+          <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-100 rounded-xl">
+            <span>MongoDB</span> <span className="text-xs text-slate-600 bg-slate-200 px-2 py-1 rounded font-bold">NoSQL</span>
+          </div>
+          <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-100 rounded-xl">
+            <span>Redis</span> <span className="text-xs text-slate-600 bg-slate-200 px-2 py-1 rounded font-bold">Key-Value</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+// 3. Relational Model
+const RelationalModel = () => {
+  const [hoveredRow, setHoveredRow] = useState(null);
+  const [hoveredCol, setHoveredCol] = useState(null);
+
+  const data = [
+    { id: 101, name: 'Alice Smith', email: 'alice@mail.com', status: 'Active' },
+    { id: 102, name: 'Bob Johnson', email: 'bob@mail.com', status: 'Inactive' },
+    { id: 103, name: 'Charlie Lee', email: 'charlie@mail.com', status: 'Active' },
+  ];
+
+  return (
+    <div className="space-y-12">
+      <SectionHeading title="The Relational Model" subtitle="Organizing data into tables (relations) with rows and columns." icon={TableIcon} />
+      
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+        <div className="pro-card p-8 rounded-3xl col-span-2 overflow-x-auto">
+          <div className="mb-6 flex justify-between items-center">
+            <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+              <TableIcon className="text-red-600 w-5 h-5"/> Users Table (Relation)
+            </h3>
+            <div className="text-sm px-3 py-1 bg-slate-100 border border-slate-200 rounded-full text-slate-600 font-semibold">
+              Degree: 4 | Cardinality: 3
+            </div>
+          </div>
+          
+          <table className="w-full text-left border-collapse border border-slate-200 rounded-lg overflow-hidden">
+            <thead className="bg-slate-50">
+              <tr>
+                {['user_id', 'full_name', 'email_address', 'account_status'].map((col, idx) => (
+                  <th 
+                    key={col} 
+                    onMouseEnter={() => setHoveredCol(idx)} 
+                    onMouseLeave={() => setHoveredCol(null)}
+                    className={`p-4 border-b border-slate-200 font-mono text-sm text-slate-600 transition-colors cursor-help
+                      ${hoveredCol === idx ? 'bg-red-50 text-red-700' : ''}`}
+                  >
+                    {col}
+                    {idx === 0 && <Key className="w-3 h-3 inline ml-2 text-yellow-500" />}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {data.map((row, rowIdx) => (
+                <tr 
+                  key={row.id}
+                  onMouseEnter={() => setHoveredRow(rowIdx)}
+                  onMouseLeave={() => setHoveredRow(null)}
+                  className={`transition-all duration-300 cursor-help border-b border-slate-100
+                    ${hoveredRow === rowIdx ? 'bg-red-50' : 'hover:bg-slate-50'}`}
+                >
+                  <td className={`p-4 font-mono text-sm font-semibold text-slate-700 ${hoveredCol === 0 ? 'bg-red-50/50 text-red-700' : ''}`}>{row.id}</td>
+                  <td className={`p-4 text-slate-800 ${hoveredCol === 1 ? 'bg-red-50/50' : ''}`}>{row.name}</td>
+                  <td className={`p-4 text-slate-600 ${hoveredCol === 2 ? 'bg-red-50/50' : ''}`}>{row.email}</td>
+                  <td className={`p-4 ${hoveredCol === 3 ? 'bg-red-50/50' : ''}`}>
+                    <span className={`px-2 py-1 rounded text-xs font-bold ${row.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                      {row.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="space-y-4">
+          <InfoCard 
+            title="Tuple (Row)" 
+            desc="A single record containing data for one entity." 
+            active={hoveredRow !== null}
+          />
+          <InfoCard 
+            title="Attribute (Column)" 
+            desc="A property or characteristic of the entity." 
+            active={hoveredCol !== null}
+          />
+          <InfoCard 
+            title="Primary Key (PK)" 
+            desc="Unique identifier for a tuple (e.g., user_id)." 
+            active={hoveredCol === 0}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const InfoCard = ({ title, desc, active }) => {
+  return (
+    <div className={`p-5 rounded-2xl border transition-all duration-300 shadow-sm 
+      ${active ? 'border-red-300 bg-red-50 text-red-800 shadow-md transform scale-[1.02]' : 'border-slate-200 bg-white text-slate-600'}`}>
+      <h4 className={`font-bold mb-1 ${active ? 'text-red-900' : 'text-slate-900'}`}>{title}</h4>
+      <p className="text-sm">{desc}</p>
+    </div>
+  );
+};
+
+// 4. Constraints Playground
+const ConstraintsPlayground = () => {
+  const [activeTab, setActiveTab] = useState('PRIMARY KEY');
+  const [demoState, setDemoState] = useState('idle'); // idle, valid, invalid
+
+  const constraints = {
+    'PRIMARY KEY': {
+      def: 'Ensures each row has a unique identifier and is not null.',
+      analogy: 'A Social Security Number or Passport ID.',
+      sql: `CREATE TABLE users (\n  user_id INT PRIMARY KEY,\n  name VARCHAR(50)\n);`,
+      valid: { act: 'Insert ID: 101', result: 'Success! 101 is unique.' },
+      invalid: { act: 'Insert ID: 101 (Again)', result: 'Error! Duplicate Key.' }
+    },
+    'FOREIGN KEY': {
+      def: 'Ensures referential integrity between two tables.',
+      analogy: 'A guest pass that must match a valid host ID.',
+      sql: `CREATE TABLE orders (\n  order_id INT,\n  user_id INT,\n  FOREIGN KEY (user_id) \n  REFERENCES users(user_id)\n);`,
+      valid: { act: 'Insert user_id: 101 (Exists)', result: 'Success! User exists.' },
+      invalid: { act: 'Insert user_id: 999 (Missing)', result: 'Error! Parent key not found.' }
+    },
+    'UNIQUE': {
+      def: 'Ensures all values in a column are distinct.',
+      analogy: 'Email addresses in an app—no two users can share one.',
+      sql: `CREATE TABLE users (\n  email VARCHAR(100) UNIQUE\n);`,
+      valid: { act: 'Insert: a@mail.com', result: 'Success! Email is unique.' },
+      invalid: { act: 'Insert: a@mail.com (Again)', result: 'Error! Email already exists.' }
+    },
+    'NOT NULL': {
+      def: 'Ensures a column cannot have a NULL value.',
+      analogy: 'A required field on a web form.',
+      sql: `CREATE TABLE users (\n  password_hash VARCHAR(255) NOT NULL\n);`,
+      valid: { act: 'Insert: "xyz123"', result: 'Success! Value provided.' },
+      invalid: { act: 'Insert: NULL', result: 'Error! Column cannot be null.' }
+    }
+  };
+
+  const current = constraints[activeTab];
+
+  const triggerSimulation = (type) => {
+    setDemoState(type);
+    setTimeout(() => setDemoState('idle'), 2000);
+  };
+
+  return (
+    <div className="space-y-12">
+      <SectionHeading title="Constraints Playground" subtitle="Rules that guarantee data integrity and reliability." icon={Shield} />
+      
+      <div className="pro-card rounded-3xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+        
+        {/* Sidebar Tabs */}
+        <div className="md:col-span-3 bg-slate-50 border-r border-slate-200 p-4 space-y-2">
+          {Object.keys(constraints).map((key) => (
+            <button
+              key={key}
+              onClick={() => {setActiveTab(key); setDemoState('idle');}}
+              className={`w-full text-left px-4 py-3 rounded-xl font-mono text-sm font-semibold transition-all
+                ${activeTab === key ? 'bg-red-50 text-red-700 border border-red-200 shadow-sm' : 'text-slate-600 hover:bg-slate-100 border border-transparent'}`}
+            >
+              {key}
+            </button>
+          ))}
+        </div>
+
+        {/* Content Area */}
+        <div className="md:col-span-9 p-8 space-y-8 relative bg-white">
+          <div>
+            <h3 className="text-2xl font-bold text-slate-900 mb-2">{activeTab}</h3>
+            <p className="text-slate-600">{current.def}</p>
+            <p className="text-sm text-slate-500 mt-2 italic border-l-4 border-red-200 pl-3">💡 {current.analogy}</p>
+          </div>
+
+          <div className="bg-slate-900 rounded-xl p-5 shadow-inner font-mono text-sm text-red-400 overflow-x-auto">
+            <pre>{current.sql}</pre>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <button 
+                onClick={() => triggerSimulation('valid')}
+                className="w-full py-3 px-4 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl text-emerald-700 font-bold transition flex justify-between items-center"
+              >
+                <span>{current.valid.act}</span>
+                <Play className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="space-y-2">
+              <button 
+                onClick={() => triggerSimulation('invalid')}
+                className="w-full py-3 px-4 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl text-rose-700 font-bold transition flex justify-between items-center"
+              >
+                <span>{current.invalid.act}</span>
+                <Play className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Simulation Result Overlay */}
+          {demoState !== 'idle' && (
+            <div className={`absolute top-8 right-8 px-6 py-4 rounded-xl flex items-center gap-3 font-bold shadow-2xl animate-bounce border
+              ${demoState === 'valid' ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-rose-100 text-rose-800 border-rose-300'}`}>
+              {demoState === 'valid' ? <CheckCircle2 className="w-6 h-6" /> : <XCircle className="w-6 h-6" />}
+              {current[demoState].result}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// 5. DDL vs DML Arena
+const DDLDMLArena = () => {
+  const [mode, setMode] = useState('DDL'); // DDL or DML
+  const [tableSchema, setTableSchema] = useState(['id', 'name']);
+  const [tableData, setTableData] = useState([{id: 1, name: 'John'}]);
+  
+  const handleAction = (action) => {
+    if (action === 'CREATE') { setTableSchema(['id', 'name']); setTableData([]); }
+    if (action === 'ALTER') { if(!tableSchema.includes('age')) setTableSchema([...tableSchema, 'age']); }
+    if (action === 'DROP') { setTableSchema([]); setTableData([]); }
+    if (action === 'INSERT') { setTableData([...tableData, {id: Date.now().toString().slice(-3), name: 'NewUser', age: 25}]); }
+    if (action === 'UPDATE') { setTableData(tableData.map(r => ({...r, name: 'Updated'}))); }
+    if (action === 'DELETE') { setTableData(tableData.slice(0, -1)); }
+  };
+
+  return (
+    <div className="space-y-12">
+      <SectionHeading title="DDL vs DML" subtitle="Defining structure vs Manipulating data." icon={SplitSquareHorizontal} />
+      
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Controls */}
+        <div className="space-y-6">
+          <div className="flex p-1 bg-slate-100 rounded-xl border border-slate-200">
+            <button 
+              onClick={() => setMode('DDL')}
+              className={`flex-1 py-3 rounded-lg font-bold transition ${mode === 'DDL' ? 'bg-white shadow text-red-600' : 'text-slate-500 hover:text-slate-800'}`}
+            >
+              DDL (Definition)
+            </button>
+            <button 
+              onClick={() => setMode('DML')}
+              className={`flex-1 py-3 rounded-lg font-bold transition ${mode === 'DML' ? 'bg-white shadow text-red-600' : 'text-slate-500 hover:text-slate-800'}`}
+            >
+              DML (Manipulation)
+            </button>
+          </div>
+
+          <div className="pro-card p-6 rounded-2xl space-y-4">
+            {mode === 'DDL' ? (
+              <>
+                <p className="text-slate-600 text-sm mb-4 font-medium">Commands that define the database schema.</p>
+                <ActionButton label="CREATE TABLE" onClick={() => handleAction('CREATE')} />
+                <ActionButton label="ALTER TABLE (Add Column)" onClick={() => handleAction('ALTER')} />
+                <ActionButton label="DROP TABLE" onClick={() => handleAction('DROP')} />
+              </>
+            ) : (
+              <>
+                <p className="text-slate-600 text-sm mb-4 font-medium">Commands that manipulate data inside tables.</p>
+                <ActionButton label="INSERT ROW" onClick={() => handleAction('INSERT')} disabled={tableSchema.length===0} />
+                <ActionButton label="UPDATE ROWS" onClick={() => handleAction('UPDATE')} disabled={tableData.length===0} />
+                <ActionButton label="DELETE ROW" onClick={() => handleAction('DELETE')} disabled={tableData.length===0} />
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Visualizer */}
+        <div className="pro-card rounded-2xl p-8 flex flex-col items-center justify-center min-h-[300px] bg-slate-50">
+          {tableSchema.length === 0 ? (
+            <div className="text-slate-400 flex flex-col items-center gap-2 font-medium">
+              <XCircle className="w-12 h-12 opacity-50" />
+              <p>No Table Exists. Use CREATE.</p>
+            </div>
+          ) : (
+            <div className="w-full overflow-x-auto transition-all duration-500 shadow-sm rounded-lg border border-slate-200">
+              <table className="w-full text-left border-collapse bg-white">
+                <thead className="bg-slate-100">
+                  <tr>
+                    {tableSchema.map(col => (
+                      <th key={col} className="p-3 font-mono text-red-600 text-sm border-b border-slate-200">{col}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {tableData.length === 0 ? (
+                    <tr><td colSpan={tableSchema.length} className="p-4 text-center text-slate-400 italic">Empty Table</td></tr>
+                  ) : (
+                    tableData.map((row, i) => (
+                      <tr key={i} className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+                        {tableSchema.map(col => (
+                          <td key={col} className="p-3 text-slate-700 border-b border-slate-100 font-medium">
+                            {row[col] || <span className="text-slate-400 italic">NULL</span>}
+                          </td>
+                        ))}
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ActionButton = ({ label, onClick, disabled }) => (
+  <button 
+    onClick={onClick}
+    disabled={disabled}
+    className={`w-full py-3 px-4 rounded-xl font-mono text-left transition font-semibold
+      ${disabled ? 'opacity-50 cursor-not-allowed bg-slate-100 text-slate-400 border border-slate-200' : 
+      'bg-white hover:bg-red-50 hover:border-red-300 text-slate-700 border border-slate-200 shadow-sm'}`}
+  >
+    <code className="text-sm">&gt; {label}</code>
+  </button>
+);
+
+// 6. Normalization
+const Normalization = () => {
+  const [isNormalized, setIsNormalized] = useState(false);
+
+  return (
+    <div className="space-y-12">
+      <SectionHeading title="Normalization" subtitle="Eliminating redundancy and dependency." icon={Layers} />
+      
+      <div className="flex justify-center mb-8">
+        <button 
+          onClick={() => setIsNormalized(!isNormalized)}
+          className="flex items-center gap-3 px-8 py-4 bg-red-600 rounded-full font-bold text-white hover:bg-red-700 hover:scale-105 transition shadow-lg shadow-red-600/20"
+        >
+          <RefreshCw className={`w-5 h-5 ${isNormalized ? 'rotate-180' : ''} transition-transform duration-500`} />
+          {isNormalized ? "Revert to Unnormalized" : "Normalize to 3NF"}
+        </button>
+      </div>
+
+      <div className="relative min-h-[400px] pro-card rounded-3xl p-8 transition-all duration-700 bg-slate-50">
+        {!isNormalized ? (
+          <div className="animate-in zoom-in-95 duration-500 flex flex-col items-center">
+            <h3 className="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <XCircle className="w-5 h-5 text-red-500"/> One Giant Table (Data Duplication!)
+            </h3>
+            <div className="rounded-xl border border-rose-200 overflow-hidden shadow-sm w-full max-w-4xl">
+              <table className="w-full bg-white text-sm">
+                <thead className="bg-rose-50 text-rose-800 border-b border-rose-200">
+                  <tr><th className="p-3">OrderID</th><th>Customer</th><th>Address</th><th>Product</th><th>Price</th></tr>
+                </thead>
+                <tbody className="text-slate-700 text-center">
+                  <tr className="border-b border-rose-100"><td className="p-3">1</td><td>Alice</td><td>NY</td><td>Laptop</td><td>$999</td></tr>
+                  <tr className="border-b border-rose-100 bg-rose-50/50"><td className="p-3">2</td><td className="font-bold text-rose-600">Alice</td><td className="font-bold text-rose-600">NY</td><td>Mouse</td><td>$25</td></tr>
+                  <tr className="border-b border-rose-100"><td className="p-3">3</td><td>Bob</td><td>LA</td><td className="font-bold text-rose-600">Laptop</td><td className="font-bold text-rose-600">$999</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : (
+          <div className="animate-in fade-in duration-500">
+            <h3 className="text-xl font-bold text-slate-800 mb-8 text-center flex items-center justify-center gap-2">
+              <CheckCircle2 className="w-5 h-5 text-emerald-500"/> Normalized Tables (Efficient, Scalable)
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <NormTable title="Customers" headers={['CustID', 'Name', 'Address']} data={[['1', 'Alice', 'NY'], ['2', 'Bob', 'LA']]} />
+              <NormTable title="Orders" headers={['OrderID', 'CustID (FK)', 'ProdID (FK)']} data={[['1', '1', 'P1'], ['2', '1', 'P2'], ['3', '2', 'P1']]} />
+              <NormTable title="Products" headers={['ProdID', 'Product', 'Price']} data={[['P1', 'Laptop', '$999'], ['P2', 'Mouse', '$25']]} />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const NormTable = ({ title, headers, data }) => {
+  return (
+    <div className={`border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm`}>
+      <div className="p-3 font-bold bg-slate-100 text-slate-800 text-center border-b border-slate-200">{title}</div>
+      <table className="w-full text-xs text-center">
+        <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+          <tr>{headers.map(h => <th key={h} className="p-2 font-semibold">{h}</th>)}</tr>
+        </thead>
+        <tbody className="text-slate-700">
+          {data.map((row, i) => (
+            <tr key={i} className="border-b border-slate-100 last:border-0">
+              {row.map((cell, j) => <td key={j} className="p-3">{cell}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+// 7. Indexing & Query Optimization
+const Indexing = () => {
+  const [hasIndex, setHasIndex] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [activeBlock, setActiveBlock] = useState(null);
+  const target = 7;
+  const blocks = [2, 5, 1, 9, 7, 4, 8];
+
+  const handleSearch = () => {
+    if (searching) return;
+    setSearching(true);
+    setActiveBlock(null);
+
+    if (!hasIndex) {
+      // Full table scan
+      let current = 0;
+      const interval = setInterval(() => {
+        setActiveBlock(current);
+        if (blocks[current] === target) {
+          clearInterval(interval);
+          setTimeout(() => setSearching(false), 1000);
+        } else {
+          current++;
+        }
+      }, 500);
+    } else {
+      // Indexed jump (simulated O(1) or O(log n))
+      setTimeout(() => {
+        setActiveBlock(blocks.indexOf(target));
+        setTimeout(() => setSearching(false), 1000);
+      }, 300);
+    }
+  };
+
+  return (
+    <div className="space-y-12">
+      <SectionHeading title="Indexing" subtitle="How databases find data lightning fast." icon={Search} />
+      
+      <div className="pro-card rounded-3xl p-8 bg-slate-50">
+        <div className="flex flex-col md:flex-row justify-between items-center mb-12 gap-6">
+          <div className="flex items-center gap-4">
+            <span className="text-slate-700 font-semibold">Search Mode:</span>
+            <div className="flex bg-white rounded-lg p-1 border border-slate-200 shadow-sm">
+              <button 
+                onClick={() => setHasIndex(false)}
+                className={`px-4 py-2 rounded-md transition font-semibold ${!hasIndex ? 'bg-slate-100 text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              >Full Scan (No Index)</button>
+              <button 
+                onClick={() => setHasIndex(true)}
+                className={`px-4 py-2 rounded-md transition font-semibold ${hasIndex ? 'bg-slate-100 text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              >B-Tree Index</button>
+            </div>
+          </div>
+          
+          <button 
+            onClick={handleSearch} disabled={searching}
+            className="flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white shadow-md shadow-red-600/20 rounded-xl font-bold transition disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Search className="w-5 h-5"/> Find ID: 7
+          </button>
+        </div>
+
+        <div className="flex flex-wrap justify-center gap-4">
+          {blocks.map((val, idx) => (
+            <div 
+              key={idx}
+              className={`w-16 h-16 rounded-xl flex items-center justify-center text-xl font-mono font-bold transition-all duration-300 shadow-sm
+                ${activeBlock === idx 
+                  ? val === target ? 'bg-emerald-500 text-white scale-110 shadow-lg shadow-emerald-500/30' : 'bg-rose-500 text-white scale-110'
+                  : 'bg-white text-slate-700 border border-slate-200'}`}
+            >
+              {val}
+            </div>
+          ))}
+        </div>
+        
+        <div className="mt-8 text-center font-mono text-sm h-6 font-semibold">
+          {searching && !hasIndex && <span className="text-slate-600">Scanning row by row... O(N) complexity</span>}
+          {searching && hasIndex && <span className="text-emerald-600">Index pointer used! Jumped directly. O(log N) complexity</span>}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// 8 & 9. ER Diagram & Instagram Case Study
+const InstagramCaseStudy = () => {
+  const [activeNode, setActiveNode] = useState('users');
+
+  const schema = {
+    users: { icon: Users, label: 'Users', connections: ['posts', 'comments', 'follows', 'likes'], sql: 'CREATE TABLE Users (\n  id UUID PK,\n  username VARCHAR UNIQUE\n);' },
+    posts: { icon: Layout, label: 'Posts', connections: ['users', 'comments', 'likes'], sql: 'CREATE TABLE Posts (\n  id UUID PK,\n  user_id UUID FK,\n  image_url VARCHAR\n);' },
+    comments: { icon: MessageSquare, label: 'Comments', connections: ['users', 'posts'], sql: 'CREATE TABLE Comments (\n  id UUID PK,\n  post_id UUID FK,\n  user_id UUID FK\n);' },
+    follows: { icon: Users, label: 'Follows', connections: ['users'], sql: 'CREATE TABLE Follows (\n  follower_id UUID FK,\n  following_id UUID FK,\n  PRIMARY KEY (follower_id, following_id)\n);' },
+    likes: { icon: Heart, label: 'Likes', connections: ['users', 'posts'], sql: 'CREATE TABLE Likes (\n  user_id UUID FK,\n  post_id UUID FK,\n  PRIMARY KEY (user_id, post_id)\n);' },
+  };
+
+  const isConnected = (node) => activeNode === node || schema[activeNode].connections.includes(node);
+
+  return (
+    <div className="space-y-12">
+      <SectionHeading title="Real-World ER Diagram" subtitle="Designing the database schema for Instagram." icon={Share2} />
+      
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Interactive Graph */}
+        <div className="lg:col-span-8 pro-card rounded-3xl p-12 min-h-[500px] flex items-center justify-center relative bg-slate-50">
+          <div className="relative w-full max-w-md aspect-square flex items-center justify-center">
+            {/* Center Node */}
+            <div className="absolute z-10">
+              <DiagramNode 
+                id="users" data={schema.users} active={activeNode === 'users'} highlight={isConnected('users')} 
+                onClick={() => setActiveNode('users')} 
+              />
+            </div>
+            
+            {/* Satellite Nodes */}
+            {['posts', 'comments', 'follows', 'likes'].map((key, index) => {
+              const angle = (index * (360 / 4)) * (Math.PI / 180);
+              const radius = 160;
+              const x = Math.cos(angle) * radius;
+              const y = Math.sin(angle) * radius;
+              
+              return (
+                <div key={key} className="absolute" style={{ transform: `translate(${x}px, ${y}px)` }}>
+                  <DiagramNode 
+                    id={key} data={schema[key]} active={activeNode === key} highlight={isConnected(key)} 
+                    onClick={() => setActiveNode(key)} 
+                  />
+                </div>
+              );
+            })}
+            
+            {/* Center connecting lines mockup */}
+            <div className="absolute inset-0 border-2 border-dashed border-slate-300 rounded-full animate-[spin_90s_linear_infinite] pointer-events-none" />
+          </div>
+        </div>
+
+        {/* SQL Snippet View */}
+        <div className="lg:col-span-4 pro-card rounded-3xl p-6 space-y-6">
+          <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+            <Code className="text-red-600 w-6 h-6" />
+            <h3 className="text-xl font-bold text-slate-900">Schema Definition</h3>
+          </div>
+          <div className="bg-slate-900 p-5 rounded-xl shadow-inner overflow-x-auto">
+            <pre className="text-sm font-mono text-red-300 whitespace-pre-wrap">
+              {schema[activeNode].sql}
+            </pre>
+          </div>
+          <p className="text-slate-500 text-sm font-medium">
+            Click on nodes in the graph to view their DDL and relationships.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const DiagramNode = ({ data, active, highlight, onClick }) => {
+  const Icon = data.icon;
+  return (
+    <button 
+      onClick={onClick}
+      className={`relative group flex flex-col items-center justify-center w-24 h-24 rounded-2xl transition-all duration-300 shadow-sm
+        ${active ? 'bg-red-600 shadow-lg shadow-red-600/30 scale-110 z-20 border-transparent text-white' : 
+          highlight ? 'bg-white border-2 border-red-300 text-red-600 shadow-md' : 
+          'bg-white border border-slate-200 text-slate-400 hover:text-slate-600 hover:border-slate-300'}`}
+    >
+      <Icon className="w-8 h-8 mb-2" />
+      <span className="text-xs font-bold">{data.label}</span>
+    </button>
+  );
+};
+
+// 10. Query Optimization
+const OptimizationTips = () => (
+  <div className="space-y-12">
+    <SectionHeading title="Query Optimization" subtitle="Writing queries that don't crash the server." icon={Cpu} />
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <OptCard 
+        good="SELECT id, name FROM users" 
+        bad="SELECT * FROM users" 
+        tip="Avoid SELECT * to reduce memory and network overhead."
+      />
+      <OptCard 
+        good="WHERE status = 'active' LIMIT 10" 
+        bad="Fetch all in code, then filter" 
+        tip="Filter early in the database using WHERE."
+      />
+      <OptCard 
+        good="INNER JOIN orders ON u.id = o.user_id" 
+        bad="WHERE u.id IN (SELECT user_id...)" 
+        tip="Prefer JOINs over subqueries for better execution plans."
+      />
+      <OptCard 
+        good="CREATE INDEX idx_status ON users(status)" 
+        bad="No indexes on frequently filtered columns" 
+        tip="Use indexes on columns used in WHERE, JOIN, and ORDER BY."
+      />
+    </div>
+  </div>
+);
+
+const OptCard = ({ good, bad, tip }) => (
+  <div className="pro-card p-6 rounded-2xl space-y-4">
+    <p className="text-slate-800 font-bold mb-2">{tip}</p>
+    <div className="space-y-2 font-mono text-sm">
+      <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-800 flex items-start gap-2 shadow-sm">
+        <XCircle className="w-4 h-4 mt-0.5 shrink-0 text-rose-500" />
+        <span className="break-all font-semibold">{bad}</span>
+      </div>
+      <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 flex items-start gap-2 shadow-sm">
+        <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" />
+        <span className="break-all font-semibold">{good}</span>
+      </div>
+    </div>
+  </div>
+);
+
+// 11. Database Admin
+const DBAdmin = () => (
+  <div className="space-y-12">
+    <SectionHeading title="Database Administration" subtitle="Keeping the engine running smoothly." icon={Settings} />
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <AdminCard icon={DatabaseBackup} title="Backup & Recovery" desc="Point-in-time recovery and automated snapshots." />
+      <AdminCard icon={Lock} title="Security & Roles" desc="Principle of least privilege and encryption at rest." />
+      <AdminCard icon={Gauge} title="Performance Tuning" desc="Analyzing slow query logs and resource usage." />
+      <AdminCard icon={Activity} title="Monitoring" desc="Real-time alerts for CPU, memory, and deadlocks." />
+    </div>
+  </div>
+);
+
+const AdminCard = ({ icon: Icon, title, desc }) => {
+  return (
+    <div className="pro-card p-6 rounded-3xl flex flex-col items-start hover:-translate-y-2 transition-transform duration-300">
+      <div className="p-4 rounded-2xl border mb-4 bg-red-50 border-red-100 text-red-600">
+        <Icon className="w-8 h-8" />
+      </div>
+      <h4 className="text-xl font-bold text-slate-900 mb-2">{title}</h4>
+      <p className="text-slate-500 text-sm leading-relaxed font-medium">{desc}</p>
+    </div>
+  );
+};
+
+// 13. Interactive Quiz
+const Quiz = () => {
+  const [q, setQ] = useState(0);
+  const [selected, setSelected] = useState(null);
+  
+  const questions = [
+    { text: "Which command is used to add a new column to an existing table?", opts: ["UPDATE", "INSERT", "ALTER", "MODIFY"], ans: 2 },
+    { text: "What constraint ensures referential integrity between two tables?", opts: ["PRIMARY KEY", "FOREIGN KEY", "UNIQUE", "CHECK"], ans: 1 },
+    { text: "Normalization primarily helps to reduce...", opts: ["Query speed", "Data redundancy", "Indexes", "Security"], ans: 1 }
+  ];
+
+  const handleSelect = (idx) => {
+    setSelected(idx);
+    setTimeout(() => {
+      setSelected(null);
+      setQ((prev) => (prev + 1) % questions.length);
+    }, 1500);
+  };
+
+  return (
+    <div className="space-y-12">
+      <SectionHeading title="Knowledge Check" subtitle="Test your database design skills." icon={Play} />
+      <div className="max-w-2xl mx-auto pro-card p-8 rounded-3xl text-center">
+        <div className="text-sm font-bold text-red-600 mb-4 tracking-widest uppercase">Question {q + 1} of {questions.length}</div>
+        <h3 className="text-2xl font-bold text-slate-900 mb-8">{questions[q].text}</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {questions[q].opts.map((opt, idx) => {
+            let stateClass = "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-red-300 shadow-sm";
+            if (selected !== null) {
+              if (idx === questions[q].ans) stateClass = "bg-emerald-600 text-white border-emerald-600 shadow-md";
+              else if (idx === selected) stateClass = "bg-red-600 text-white border-red-600 shadow-md";
+              else stateClass = "opacity-50 bg-slate-50 border-slate-200 text-slate-400";
+            }
+            return (
+              <button 
+                key={idx} 
+                onClick={() => selected === null && handleSelect(idx)}
+                className={`p-4 rounded-xl font-bold transition-all border ${stateClass}`}
+              >
+                {opt}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// 14. Summary Dashboard
+const Summary = () => (
+  <div className="relative py-20 mt-20 border-t border-slate-200 bg-white">
+    <div className="relative z-10 text-center space-y-8">
+      <div className="inline-block p-5 bg-gradient-to-br from-red-500 to-red-700 rounded-3xl mb-4 shadow-lg shadow-red-600/30">
+        <Database className="w-12 h-12 text-white" />
+      </div>
+      <h2 className="text-5xl font-black text-slate-900">The Database Mindset</h2>
+      <p className="text-xl text-slate-600 max-w-2xl mx-auto">
+        Great schema design is a balance of <span className="font-bold text-red-600">Integrity</span>, <span className="font-bold text-red-600">Scalability</span>, and <span className="font-bold text-red-600">Performance</span>.
+      </p>
+    </div>
+  </div>
+);
+
+// Main App Container
+export default function App() {
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-red-200 overflow-x-hidden">
+      <style>{globalStyles}</style>
+      
+      {/* Background Grid */}
+      <div className="fixed inset-0 bg-[linear-gradient(to_right,#00000008_1px,transparent_1px),linear-gradient(to_bottom,#00000008_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
+      
+      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-40">
+        <HeroSection />
+        <DBMSIntro />
+        <RelationalModel />
+        <ConstraintsPlayground />
+        <DDLDMLArena />
+        <Normalization />
+        <Indexing />
+        <InstagramCaseStudy />
+        <OptimizationTips />
+        <DBAdmin />
+        <Quiz />
+        <Summary />
+      </main>
+    </div>
+  );
+}
